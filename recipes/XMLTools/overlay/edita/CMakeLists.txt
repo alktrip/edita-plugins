@@ -7,7 +7,8 @@
 # distribución cambia de versión de ABI (libxml2.so.2 hasta la 2.13, libxml2.so.16 desde
 # la 2.14) y un plugin compilado en una no carga en la otra. Sin ICU, zlib, lzma ni red:
 # no hacen falta y serían más bibliotecas del sistema. Sus símbolos no salen del .so
-# (--exclude-libs), para no chocar con otra libxml2 cargada en el proceso.
+# (--exclude-libs; en macOS, compiladas con visibilidad oculta), para no chocar con otra
+# libxml2 cargada en el proceso.
 cmake_minimum_required(VERSION 3.20)
 project(XMLTools C CXX)
 include(${EDITA_PLUGIN_SDK}/cmake/EditaNppPlugin.cmake)
@@ -22,6 +23,9 @@ foreach(option PYTHON PROGRAMS TESTS MODULES PROFILER CRYPTO DEBUGGER)
 endforeach()
 # Su código no es el del plugin: sin los avisos del SDK
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -w")
+if(APPLE)
+    set(CMAKE_C_VISIBILITY_PRESET hidden)
+endif()
 add_subdirectory(../libxml2 libxml2 EXCLUDE_FROM_ALL)
 add_subdirectory(../libxslt libxslt EXCLUDE_FROM_ALL)
 
@@ -30,7 +34,9 @@ edita_native_plugin(XMLTools
     INCLUDES ../QuickXmlLib/QuickXml/src
     LIBRARIES LibXslt LibXml2
     DEFINITIONS XMLTOOLS_HAVE_XSLT)
-target_link_options(XMLTools PRIVATE -Wl,--exclude-libs,ALL)
+if(NOT APPLE)
+    target_link_options(XMLTools PRIVATE -Wl,--exclude-libs,ALL)
+endif()
 # QuickXml se escribió para MSVC, que incluye <cstring> de forma indirecta
 set_source_files_properties(../QuickXmlLib/QuickXml/src/XmlParser.cpp ../QuickXmlLib/QuickXml/src/XmlFormater.cpp
     PROPERTIES COMPILE_OPTIONS "-include;cstring;-w")
