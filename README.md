@@ -5,7 +5,7 @@ Catálogo de plugins de [Edita](https://github.com/alktrip/edita), el editor par
 Este repositorio está separado de la aplicación por tres motivos:
 
 - Los plugins tienen su propio ritmo: una versión nueva de un plugin no obliga a publicar una versión de Edita, y al revés.
-- La compilación de los plugins no pesa en la CI de la aplicación. Es para Linux x86_64 y arm64 (aarch64): macOS se retoma cuando Edita esté completo en Linux.
+- La compilación de los plugins no pesa en la CI de la aplicación. Es para Linux (x86_64 y arm64) y macOS (Intel y Apple Silicon).
 - Los binarios se publican en los *Releases* de este repositorio, no en git, así que el historial de la aplicación no crece con cada paquete.
 
 ## Cómo funciona
@@ -36,13 +36,14 @@ Cada plugin conserva la licencia de su autor. Los parches y los *overlays* de un
 
 ## El catálogo publicado
 
-La CI compila las recetas para **Linux x86_64** (en Ubuntu 22.04) y **Linux arm64** (en Ubuntu 24.04 ARM) con el AppImage de Edita en desarrollo de cada arquitectura. Así los binarios usan el mismo Qt (6.8) y la misma glibc que ese AppImage (2.35 en x86_64, 2.39 en arm64). Si algo cambió respecto al último catálogo, publica un *release* `catalog-<fecha>.<n>` con:
+La CI compila las recetas para **Linux x86_64** (en Ubuntu 22.04) y **Linux arm64** (en Ubuntu 24.04 ARM) con el AppImage de Edita en desarrollo de cada arquitectura. Así los binarios usan el mismo Qt (6.8) y la misma glibc que ese AppImage (2.35 en x86_64, 2.39 en arm64). Los de **macOS** (Intel en `macos-15-intel` y Apple Silicon en `macos-15`) se compilan con el `.dmg` de Edita en desarrollo, para macOS 12 o posterior. Si algo cambió respecto al último catálogo, publica un *release* `catalog-<fecha>.<n>` con:
 
 - un `.zip` por plugin y su `.sha256`; los de arm64 llevan `-linux-aarch64` en el nombre;
 - `recipes.zip`, con todas las recetas (las mismas para las dos arquitecturas);
 - `plugins.json`, la lista de x86_64, con el formato de `nppPluginList.json` de Notepad++, y `plugins-linux-aarch64.json`, la de arm64;
-- `plugins.json.minisig` y `plugins-linux-aarch64.json.minisig`, sus firmas;
-- los dos AppImage con los que se compiló.
+- `plugins-darwin-x86_64.json` y `plugins-darwin-aarch64.json`, las de macOS, con sus paquetes `-darwin-…`;
+- la firma de cada lista (`.minisig`);
+- los dos AppImage y el `.dmg` con los que se compiló.
 
 Las últimas listas están siempre en <https://github.com/alktrip/edita-plugins/releases/latest/download/plugins.json> y <https://github.com/alktrip/edita-plugins/releases/latest/download/plugins-linux-aarch64.json>. Edita pide la de su arquitectura; si no la encuentra (un catálogo anterior), usa `plugins.json` y compila los plugins en el equipo. El formato está en [la fase 55 de Edita](https://github.com/alktrip/edita/blob/main/docs/fase55.md), y las listas por arquitectura, en [la fase 92](https://github.com/alktrip/edita/blob/main/docs/fase92.md).
 
@@ -77,15 +78,15 @@ Todas compilan el código de la etiqueta que publicó el autor, sin cambios salv
 | [Indent By Fold](recipes/IndentByFold/) | 0.7.3 | GPL-2.0-or-later | Sangra el código según su plegado | — (el overlay trae el `version_git.h` que genera su script de Windows) |
 | [NppStripIpAndHost](recipes/NppStripIpAndHost/) | 1.0.0 | GPL-2.0-or-later | Enmascara direcciones IP y nombres de host | — |
 | [ElasticTabstops](recipes/ElasticTabstops/) | 1.5.0 | GPL-2.0-or-later | Tabulaciones elásticas; convierte entre tabulaciones y espacios | — |
-| [MZC8051](recipes/MZC8051/) | 0.0.1 | GPL-3.0-or-later | Compila C para 8051 con el compilador MZC8051 | — (dos fuentes pasan de GBK a UTF-8 con `recode`) |
+| [MZC8051](recipes/MZC8051/) | 0.0.1 | GPL-3.0-or-later | Compila C para 8051 con el compilador MZC8051 | 3 líneas: cancelar un diálogo de archivos cerraba el editor (dos fuentes pasan de GBK a UTF-8 con `recode`) |
 | [Datamodder SQL Formatter](recipes/FormatSQL/) | 1.3.2.18 | MIT | Da formato a SQL en varios dialectos, o lo minifica | 1 línea: `<stddef.h>` para `ptrdiff_t` (el `<string>` de MSVC lo trae) |
 | [NppCrossCheck](recipes/NppCrossCheck/) | 1.3.0.0 | GPL-2.0-or-later | Compara dos listas | 1 línea: `std::ifstream` con `std::filesystem::path` (con `wchar_t*` es de MSVC) |
 | [Pork to Sausage](recipes/pork2sausage/) | 2.6 | GPL-2.0-or-later | Transforma la selección con un programa externo | 1 línea: la misma; su `.ini` va en el paquete con el nombre que busca (`package-files`) |
 | [HLASM Lexer](recipes/HLASMLexer/) | 1.1.1 | Apache-2.0 | Colorea HLASM (ensamblador de IBM para mainframe); plugin de lexer: añade el lenguaje | — (el overlay genera el XML incrustado, como su `build.sh`) |
 | [OCaml Lexer](recipes/OCamlLexer/) | 1.0.0 | Apache-2.0 | Colorea OCaml y marca los avisos de `olint`; plugin de lexer | 1 línea: quita su registro de depuración en `C:\dev`, que en Linux sería un archivo en la carpeta actual |
-| [JSON Viewer](recipes/NPPJSONViewer/) | 2.2.0.0 | MIT | Panel con el árbol del JSON y buscador; formatear, comprimir, ordenar por clave y validar | 2 líneas: sus dos mensajes de error sin `std::format`, que GCC 12 no tiene; rapidjson y la plantilla de N++ (sus submódulos) van como `extra-sources`; C++20 |
+| [JSON Viewer](recipes/NPPJSONViewer/) | 2.2.0.0 | MIT | Panel con el árbol del JSON y buscador; formatear, comprimir, ordenar por clave y validar | 3 líneas: sus dos mensajes de error sin `std::format`, que GCC 12 no tiene, y `<sstream>`, que en macOS no llega de forma indirecta; rapidjson y la plantilla de N++ (sus submódulos) van como `extra-sources`; C++20 |
 | [Npp Converter](recipes/NppConverter/) | 4.7 | GPL-3.0-or-later | ASCII ↔ hexadecimal y un panel que muestra un valor en ASCII, decimal, hexadecimal, binario y octal | — |
-| [NppExport](recipes/NppExport/) | 0.4.0 | GPL-2.0-only | Exporta la selección o el documento, con su resaltado, a RTF o HTML, en un archivo o en el portapapeles | — |
+| [NppExport](recipes/NppExport/) | 0.4.0 | GPL-2.0-only | Exporta la selección o el documento, con su resaltado, a RTF o HTML, en un archivo o en el portapapeles | 2 líneas: la letra base del RTF, que quedaba sin valor, y las cursivas, que se perdían |
 
 ### Plugins propios de Edita
 
