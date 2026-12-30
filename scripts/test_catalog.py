@@ -176,6 +176,18 @@ class Lists(unittest.TestCase):
         self.assertEqual(catalog.main(["set-recipes", "--recipes-zip", str(self.recipes_zip), str(path)]), 0)
         self.assertEqual(json.loads(path.read_text(encoding="utf-8")), result)
 
+    def test_prune_packages(self):
+        # Lo que se compila en el equipo por su licencia no se publica compilado
+        path = Path(self.tmp.name, "plugins.json")
+        result = self.build()
+        path.write_text(catalog.dump_json(result), encoding="utf-8")
+        binaries = {p["repository"].rsplit("/", 1)[-1] for p in result["npp-plugins"] if p["edita-build"] == "binary"}
+        before = {p.name for p in self.packages.glob("*.zip")}
+        self.assertTrue(before - binaries, "la prueba necesita un paquete sin permiso")
+        self.assertEqual(catalog.main(["prune-packages", "--packages", str(self.packages), str(path)]), 0)
+        self.assertEqual({p.name for p in self.packages.glob("*.zip")}, binaries)
+        self.assertEqual({p.name for p in self.packages.glob("*.sha256")}, {n + ".sha256" for n in binaries})
+
     def test_package_must_match_its_sha256(self):
         (self.packages / "Libre-1.2.zip").write_bytes(b"otro contenido")
         with self.assertRaisesRegex(catalog.CatalogError, "no coincide"):
