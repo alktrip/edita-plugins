@@ -1,0 +1,10 @@
+--- a/src/UtilityLib/Utility.cpp
++++ b/src/UtilityLib/Utility.cpp
+@@ -5,6 +5,7 @@
+ #include <filesystem>
+ #include <shlobj.h>
+ #include <commdlg.h>
++#include <sstream>
+ #include <Shlwapi.h>
+ #include <algorithm>
+ 

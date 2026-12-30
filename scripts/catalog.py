@@ -8,6 +8,10 @@
   catalog.py list --recipes recipes --packages paquetes --sdk SDK --base-url URL \\
                   --catalog-version V --recipes-zip recipes.zip --out plugins.json
       la lista, con el formato de nppPluginList.json de Notepad++ y los campos de Edita
+  catalog.py set-recipes --recipes-zip recipes.zip LISTA...
+      pone en esas listas el SHA-256 de recipes.zip (las de macOS se generan en otro sistema)
+  catalog.py prune-packages --packages paquetes LISTA...
+      borra los paquetes que esas listas no ofrecen como binario (su licencia no lo permite)
   catalog.py changed VIEJA NUEVA
       termina con 0 si los plugins cambiaron (versión, paquete, receta o API) y con 1 si no
   catalog.py keygen --secret-out clave --public-out catalog.pub
@@ -48,7 +52,7 @@ BINARY_LICENSES = {
 ARCH = "linux-x86_64"
 # Las arquitecturas del catálogo. La lista de x86_64 conserva su nombre (plugins.json, la que
 # piden las versiones de Edita anteriores a la 1.0); las demás llevan la arquitectura
-ARCHES = ("linux-x86_64", "linux-aarch64")
+ARCHES = ("linux-x86_64", "linux-aarch64", "darwin-x86_64", "darwin-aarch64")
 LIST_NAME = "Edita plugin catalog"
 SIG_ALG_PREHASHED = b"ED"
 SIG_ALG_LEGACY = b"Ed"
@@ -309,6 +313,22 @@ def dump_json(data):
 
 # --- Órdenes --------------------------------------------------------------------------------
 
+def prune_packages(packages, lists):
+    """Deja solo los .zip que alguna lista ofrece como binario (y recipes.zip); devuelve los borrados."""
+    keep = {"recipes.zip"}
+    for path in lists:
+        for plugin in json.loads(Path(path).read_text(encoding="utf-8"))["npp-plugins"]:
+            if plugin["edita-build"] == "binary":
+                keep.add(plugin["repository"].rsplit("/", 1)[-1])
+    removed = []
+    for package in sorted(Path(packages).glob("*.zip")):
+        if package.name not in keep:
+            package.unlink()
+            Path(str(package) + ".sha256").unlink(missing_ok=True)
+            removed.append(package.name)
+    return removed
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Lista y firma del catálogo de plugins de Edita")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -334,6 +354,14 @@ def main(argv=None):
 
     p = sub.add_parser("list-name", help="el nombre de la lista de una arquitectura")
     p.add_argument("arch", choices=ARCHES)
+
+    p = sub.add_parser("set-recipes", help="el SHA-256 de recipes.zip en listas ya generadas")
+    p.add_argument("--recipes-zip", required=True)
+    p.add_argument("lists", nargs="+")
+
+    p = sub.add_parser("prune-packages", help="borra los paquetes que las listas no ofrecen como binario")
+    p.add_argument("--packages", required=True)
+    p.add_argument("lists", nargs="+")
 
     p = sub.add_parser("changed")
     p.add_argument("old")
@@ -368,6 +396,14 @@ def main(argv=None):
                 print(name)
         elif args.command == "list-name":
             print(list_name(args.arch))
+        elif args.command == "set-recipes":
+            for path in map(Path, args.lists):
+                catalog = json.loads(path.read_text(encoding="utf-8"))
+                catalog["edita-recipes-sha256"] = sha256_file(args.recipes_zip)
+                path.write_text(dump_json(catalog), encoding="utf-8")
+        elif args.command == "prune-packages":
+            for name in prune_packages(args.packages, args.lists):
+                print("no se publica:", name)
         elif args.command == "changed":
             old = json.loads(Path(args.old).read_text(encoding="utf-8")) if Path(args.old).is_file() else {}
             new = json.loads(Path(args.new).read_text(encoding="utf-8"))

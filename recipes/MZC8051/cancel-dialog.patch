@@ -1,0 +1,14 @@
+--- a/src/PluginDefinition.cpp
++++ b/src/PluginDefinition.cpp
+@@ -180,2 +180,3 @@
+ 	char * file_name = osdialog_file(OSDIALOG_SAVE, "./", "proj1", NULL);
++	if (file_name == NULL) return;
+ 	std::string path1 = get_path(file_name);
+@@ -207,2 +208,3 @@
+ 	char * file_name = osdialog_file(OSDIALOG_OPEN, "./", "Makefile", NULL);
++	if (file_name == NULL) return;
+ 	std::string path1 = get_path(file_name);
+@@ -233,2 +235,3 @@
+ 	char * file_name = osdialog_file(OSDIALOG_OPEN, "./", ".c", NULL);
++	if (file_name == NULL) return;
+ 	std::string path1 = get_path(file_name);

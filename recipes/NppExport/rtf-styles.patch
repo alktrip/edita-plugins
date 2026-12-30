@@ -1,0 +1,19 @@
+--- a/src/RTFExporter.cpp
++++ b/src/RTFExporter.cpp
+@@ -84,6 +84,7 @@
+ 	StyleData * currentStyle;
+ 
+ 	int currentFontIndex = 0;
++	(ed->csd->styles+STYLE_DEFAULT)->fontIndex = currentFontIndex;
+ 	currentBufferOffset += sprintf(clipbuffer+currentBufferOffset, "{\\f%03d %s;}\r\n", currentFontIndex, (ed->csd->styles+STYLE_DEFAULT)->fontString);
+ 	currentFontIndex++;
+ 
+@@ -167,7 +168,7 @@
+ 				}
+ 			}
+ 			if (styles[lastStyle].italic != styles[prevStyle].italic) {
+-				if (styles[lastStyle].underlined) {
++				if (styles[lastStyle].italic) {
+ 					currentBufferOffset += sprintf(clipbuffer+currentBufferOffset, "\\i");
+ 				} else {
+ 					currentBufferOffset += sprintf(clipbuffer+currentBufferOffset, "\\i0");

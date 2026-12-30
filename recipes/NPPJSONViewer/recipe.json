@@ -3,8 +3,8 @@
 	"display-name": "JSON Viewer",
 	"version": "2.2.0.0",
 	"npp-compatible-versions": "[0.0.1,]",
-	"description": "A JSON tree panel with search, plus format, compress, sort by key and validate commands for the current JSON document. It is the original source code of the Notepad++ plugin (NPP-JSONViewer/JSON-Viewer, v2.2.0.0) with its rapidjson and the Notepad++ plugin template, and a two-line patch: it builds its two error messages without std::format, which GCC 12 does not have yet.",
-	"description-es": "Un panel con el árbol del JSON y un buscador, y órdenes para dar formato, comprimir, ordenar por clave y validar el documento JSON actual. Es el código original del plugin de Notepad++ (NPP-JSONViewer/JSON-Viewer, v2.2.0.0) con su rapidjson y la plantilla de plugins de Notepad++, y un parche de dos líneas: arma sus dos mensajes de error sin std::format, que GCC 12 todavía no tiene.",
+	"description": "A JSON tree panel with search, plus format, compress, sort by key and validate commands for the current JSON document. It is the original source code of the Notepad++ plugin (NPP-JSONViewer/JSON-Viewer, v2.2.0.0) with its rapidjson and the Notepad++ plugin template, and a two-line patch: it builds its two error messages without std::format, which GCC 12 does not have yet, and one more line includes <sstream>.",
+	"description-es": "Un panel con el árbol del JSON y un buscador, y órdenes para dar formato, comprimir, ordenar por clave y validar el documento JSON actual. Es el código original del plugin de Notepad++ (NPP-JSONViewer/JSON-Viewer, v2.2.0.0) con su rapidjson y la plantilla de plugins de Notepad++, y un parche de dos líneas: arma sus dos mensajes de error sin std::format, que GCC 12 todavía no tiene, y una línea más incluye <sstream>.",
 	"author": "Kapil Ratnani, Rajendra Singh and contributors (Edita port: Edita contributors)",
 	"homepage": "https://github.com/NPP-JSONViewer/JSON-Viewer",
 	"license": "MIT",
@@ -43,7 +43,8 @@
 		"external/npp_plugintemplate/src/Sci_Position.h"
 	],
 	"patches": [
-		"std-format.patch"
+		"std-format.patch",
+		"sstream.patch"
 	],
 	"overlay": "overlay",
 	"build-dir": "edita",
